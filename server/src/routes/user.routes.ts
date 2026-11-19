@@ -10,5 +10,8 @@ const userService=new UserService(userRepository)
 const userController=new UserController(userService);
 
 router.post('/register',userController.register)
+router.post('/verify-otp',userController.verifyOtp);
+router.post('/login',userController.loginUser)
+
 
 export default router

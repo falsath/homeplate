@@ -1,10 +1,13 @@
 import bcrypt from 'bcryptjs'
+import jwt from 'jsonwebtoken'
 import {IUserRepository} from '../repositories/user.repository';
-import {RegisterUserDto,RegisterResponseDto} from '../types/user.types'
+import {RegisterUserDto,RegisterUserResponseDto, VerifyOtpDto, VerifyOtpResponseDto,LoginDto,LoginResponseDto} from '../types/user.types'
 
 export interface IUserService{
    
-    registerUser(dto:RegisterUserDto):Promise<RegisterResponseDto>;
+    registerUser(dto:RegisterUserDto):Promise<RegisterUserResponseDto>;
+    verifyOtp(dto:VerifyOtpDto):Promise<VerifyOtpResponseDto>;
+    loginUser(dto:LoginDto):Promise<LoginResponseDto>
 
 }    
 
@@ -17,7 +20,7 @@ export class UserService implements IUserService {
     }  
     
     
-     async registerUser(dto:RegisterUserDto):Promise<RegisterResponseDto>{
+    async registerUser(dto:RegisterUserDto):Promise<RegisterUserResponseDto>{
         const {name,email,password,phone,role}=dto;
 
         const  userExist=await this.userRepo.findUserByEmail(email)
@@ -54,7 +57,89 @@ export class UserService implements IUserService {
     }
 
 
-    
+    async verifyOtp(dto:VerifyOtpDto):Promise<VerifyOtpResponseDto>{
+        const {email,otp}=dto;
+
+        const user=await this.userRepo.findUserByEmail(email);
+        
+        if(!user){
+            throw new Error("User not found");
+        }
+
+        if(user.isVerified){
+            throw new Error("User is already verified")
+
+        }
+
+        if(!user.otp || !user.otp.code || !user.otp.expiresAt){
+            throw new Error("No OTP found ,please request a new OTP");
+        }
+
+        if(user.otp.code!==otp){
+            throw new Error("Invalid OTP code");
+        }
+
+        if(new Date()>new Date(user.otp.expiresAt)){
+            throw new Error("OTP has expired,please request a new one");
+
+        }
+
+        const updatedUser=await this.userRepo.update(user._id.toString(),{
+            isVerified:true,
+            otp:undefined,
+
+        })
+
+        if(!updatedUser){
+            throw new Error("Failed to update user verification status")
+        }
+
+        return {
+          id:updatedUser._id.toString(),
+          email:updatedUser.email,
+          isVerified:updatedUser.isVerified,
+        };
+    }
+
+
+    async loginUser(dto:LoginDto):Promise<LoginResponseDto>{
+        const {email,password}=dto;
+        const user=await this.userRepo.findUserByEmail(email)
+
+        if(!user){
+            throw new Error("Email and password is incorrect")
+        }
+
+        const passwordValid=await bcrypt.compare(password,user.password);
+        if(!passwordValid){
+            throw new Error("Invalid password");
+        }
+
+        if(!user.isVerified){
+            throw new Error("Account is not verified,please verify the OTP first");
+
+        }
+
+        const jwtSecretKey=process.env.JWT_SECRET||'your_fallback_secret_key';
+        const token=jwt.sign(
+            {
+                userId:user._id.toString(),
+                role:user.role,
+            },
+            jwtSecretKey,
+            {expiresIn:'7d'}
+            
+        )
+
+        return {
+            id:user._id.toString(),
+            name:user.name,
+            email:user.email,
+            role:user.role,
+            jwtToken:token,
+        }
+
+    }
 }
 
    

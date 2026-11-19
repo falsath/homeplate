@@ -32,10 +32,37 @@ export interface  RegisterUserDto{
     role?:UserRole;
 }
 
-export interface RegisterResponseDto{
+export interface RegisterUserResponseDto{
     id:string;
     name:string;
     email:string;
+}
+
+export interface VerifyOtpDto{
+    email:string;
+    otp:string;
+
+}
+
+export interface VerifyOtpResponseDto{
+    id:string;
+    email:string;
+    isVerified:boolean;
+
+}
+
+
+export interface LoginDto{
+    email:string;
+    password:string;
+}
+
+export interface LoginResponseDto{
+    id:string;
+    name:string;
+    email:string;
+    role:UserRole;
+    jwtToken:string;
 }
 
 export interface ApiResponse<T>{

@@ -12,6 +12,8 @@ const userController=new UserController(userService);
 router.post('/register',userController.register)
 router.post('/verify-otp',userController.verifyOtp);
 router.post('/login',userController.loginUser)
+router.post('/forgot-password', userController.forgotPassword);
+router.post('/reset-password', userController.resetPassword);
 
 
 export default router

@@ -1,7 +1,7 @@
 
 import {Request,Response} from 'express'
 import {IUserService} from '../services/user.service'
-import { RegisterUserDto,RegisterUserResponseDto,ApiResponse,HttpStatus, VerifyOtpDto,VerifyOtpResponseDto, LoginResponseDto, LoginDto  } from '../types/user.types';
+import { RegisterUserDto,RegisterUserResponseDto,ApiResponse,HttpStatus, VerifyOtpDto,VerifyOtpResponseDto, LoginResponseDto, LoginDto, ForgotPasswordDto, ResetPasswordDto  } from '../types/user.types';
 
 
 
@@ -86,6 +86,51 @@ export class UserController{
             
         }
 
+    }
+
+    forgotPassword=async (req:Request<{},{},ForgotPasswordDto>,res:Response<ApiResponse<null>>):Promise<void>=>{
+        try {
+            const dto:ForgotPasswordDto=req.body;
+            await this.userService.forgotPassword(dto);
+
+            res.status(HttpStatus.OK).json({
+                success:true,
+                message:"Password reset otp has been sent to email",
+
+            })
+            
+        } catch (error:unknown) {
+            const errorMessage =
+        error instanceof Error ? error.message : "An unexpected error occurred";
+        res.status(HttpStatus.BAD_REQUEST).json({
+        success: false,
+        message: errorMessage,
+      });
+            
+        }
+
+    }
+
+
+    resetPassword=async(req:Request<{},{},ResetPasswordDto>,res:Response<ApiResponse<null>>):Promise<void>=>{
+        try {
+            const dto:ResetPasswordDto=req.body;
+            await this.userService.resetPassword(dto)
+
+            res.status(HttpStatus.OK).json({
+            success: true,
+            message: "Password has been reset successfully. Please login with your new password.",
+        });
+            
+        } catch (error:unknown) {
+            const errorMessage =
+            error instanceof Error ? error.message : "An unexpected error occurred";
+            res.status(HttpStatus.BAD_REQUEST).json({
+            success: false,
+            message: errorMessage,
+      });
+            
+        }
     }
     
     

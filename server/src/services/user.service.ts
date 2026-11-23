@@ -1,13 +1,16 @@
+
 import bcrypt from 'bcryptjs'
 import jwt from 'jsonwebtoken'
 import {IUserRepository} from '../repositories/user.repository';
-import {RegisterUserDto,RegisterUserResponseDto, VerifyOtpDto, VerifyOtpResponseDto,LoginDto,LoginResponseDto} from '../types/user.types'
+import {RegisterUserDto,RegisterUserResponseDto, VerifyOtpDto, VerifyOtpResponseDto,LoginDto,LoginResponseDto,ForgotPasswordDto,ResetPasswordDto} from '../types/user.types'
 
 export interface IUserService{
    
     registerUser(dto:RegisterUserDto):Promise<RegisterUserResponseDto>;
     verifyOtp(dto:VerifyOtpDto):Promise<VerifyOtpResponseDto>;
     loginUser(dto:LoginDto):Promise<LoginResponseDto>
+    forgotPassword(dto:ForgotPasswordDto):Promise<void>
+    resetPassword(dto:ResetPasswordDto):Promise<void>
 
 }    
 
@@ -131,6 +134,7 @@ export class UserService implements IUserService {
             
         )
 
+
         return {
             id:user._id.toString(),
             name:user.name,
@@ -140,6 +144,50 @@ export class UserService implements IUserService {
         }
 
     }
+
+    async forgotPassword(dto:ForgotPasswordDto):Promise<void>{
+    const {email}=dto;
+    const user=await this.userRepo.findUserByEmail(email);
+    if(!user){
+        throw new Error("User with  this email is not existing");
+    }
+
+    const otpCode = Math.floor(100000 + Math.random() * 900000).toString();
+    const expireAt = new Date(Date.now() + 5 * 60 * 1000);
+
+    console.log("password is reseted and OTP is:",otpCode )
+
+    await this.userRepo.update(user._id.toString(),{
+        otp:{
+            code:otpCode,
+            expiresAt:expireAt,
+        },
+    });
+
+    }
+
+    async resetPassword(dto:ResetPasswordDto):Promise<void>{
+        const {email,otp,newPassword}=dto;
+        const user=await this.userRepo.findUserByEmail(email);
+
+        if(!user){
+            throw new Error("User not found");
+        }
+
+        if(!user.otp || !user.otp.code || !user.otp.expiresAt){
+            throw new Error("No reset OTP found.Please request a new one");
+        }
+
+        if(user.otp.code !==otp){
+            throw new Error("OTP has expired .Please set a new one")
+        }
+        const hashedPassword=await bcrypt.hash(newPassword,10);
+
+        await this.userRepo.update(user._id.toString(),{
+            password:hashedPassword,
+            otp:undefined,
+        });
+
+    }
 }
 
-   

@@ -24,7 +24,7 @@ export class UserRepository implements IUserRepository{
     }
 
     async update(id:string,updateData:Partial<UserInterface>):Promise<UserDocument|null>{
-        return await UserModel.findByIdAndUpdate(id,updateData,{new:true})
+        return await UserModel.findByIdAndUpdate(id,{ $set: updateData },{returnDocument: 'after'})
     }
 
 }

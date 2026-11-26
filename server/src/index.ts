@@ -1,29 +1,33 @@
-import express , {Request,Response} from 'express';
+import express, { Request, Response } from 'express';
 import cors from 'cors';
-import dotenv from 'dotenv'
-import {connectDB} from './config/database'
-import userRoutes from './routes/user.routes'
+import dotenv from 'dotenv';
+import { connectDB } from './config/database';
+import userRoutes from './routes/user.routes';
 
-dotenv.config()
+dotenv.config();
 
-connectDB();
+const app = express();
+const PORT = process.env.PORT || 3000;
 
-const app=express()
-const PORT=process.env.PORT||3000
+app.use(cors());
+app.use(express.json());
 
-app.use(cors())
-app.use(express.json())
+app.get('/', (req: Request, res: Response) => {
+  res.send('Welcome to HomePlate API');
+});
 
-app.get('/',(req:Request,res:Response)=>{
-    res.send("welcomeee....to HomePlate...")
-})
+app.use('/api/users', userRoutes);
 
-app.use('/api/users',userRoutes)
+const startServer = async (): Promise<void> => {
+  try {
+    await connectDB();
+    app.listen(PORT, () => {
+      console.log(`Server is listening to http://localhost:${PORT}`);
+    });
+  } catch (error) {
+    console.error('Failed to start server:', error);
+    process.exit(1);
+  }
+};
 
-
-app.listen(PORT,()=>{
-    
-    console.log(`server is listening to http://localhost:${PORT}`)
-})
-
-
+startServer();

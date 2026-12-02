@@ -44,9 +44,10 @@ export const App: React.FC = () => {
         <Route path="/register" element={<Register />} />
         <Route path="/verify-otp" element={<VerifyOtp />} />
         <Route path="/login" element={<Login />} />
-        <Route path="*" element={<Navigate to="/register" replace />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/reset-password" element={<ResetPassword />} />
+        <Route path="*" element={<Navigate to="/register" replace />} />
+       
       </Routes>
     </BrowserRouter>
   );

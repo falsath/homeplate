@@ -30,7 +30,9 @@ export const ForgotPassword: React.FC = () => {
         setLoading(false);
 
     }
-    return (
+  };
+
+  return (
     <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4 py-12">
       <div className="max-w-md w-full bg-white rounded-xl shadow-md p-8 border border-gray-100">
         <div className="text-center mb-6">
@@ -78,5 +80,4 @@ export const ForgotPassword: React.FC = () => {
       </div>
     </div>
     );
-};
-  }
+}

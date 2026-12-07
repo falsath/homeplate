@@ -3,6 +3,8 @@ import cors from 'cors';
 import dotenv from 'dotenv';
 import { connectDB } from './config/database';
 import userRoutes from './routes/user.routes';
+import { errorHandler } from './middlewares/error.middleware';
+import adminRoutes from './routes/admin.routes'
 
 dotenv.config();
 
@@ -17,6 +19,9 @@ app.get('/', (req: Request, res: Response) => {
 });
 
 app.use('/api/users', userRoutes);
+app.use('/api/admin', adminRoutes);
+
+app.use(errorHandler);
 
 const startServer = async (): Promise<void> => {
   try {

@@ -1,4 +1,4 @@
-import { Request, Response } from 'express';
+import { Request, Response, NextFunction } from 'express';
 import { IUserService } from '../services/user.service';
 import { USER_MESSAGES } from '../constants/user.constants';
 import {
@@ -24,7 +24,8 @@ export class UserController {
 
   register = async (
     req: Request<{}, {}, RegisterUserDto>,
-    res: Response<ApiResponse<RegisterUserResponseDto>>
+    res: Response<ApiResponse<RegisterUserResponseDto>>,
+    next: NextFunction
   ): Promise<void> => {
     try {
       const userData: RegisterUserDto = req.body;
@@ -35,20 +36,15 @@ export class UserController {
         message: USER_MESSAGES.REGISTER_SUCCESS,
         data: registeredUser,
       });
-    } catch (error: unknown) {
-      const errorMessage =
-        error instanceof Error ? error.message : 'An unexpected error occurred';
-
-      res.status(HttpStatus.BAD_REQUEST).json({
-        success: false,
-        message: errorMessage,
-      });
+    } catch (error) {
+      next(error);
     }
   };
 
   verifyOtp = async (
     req: Request<{}, {}, VerifyOtpDto>,
-    res: Response<ApiResponse<VerifyOtpResponseDto>>
+    res: Response<ApiResponse<VerifyOtpResponseDto>>,
+    next: NextFunction
   ): Promise<void> => {
     try {
       const otpDto: VerifyOtpDto = req.body;
@@ -59,20 +55,15 @@ export class UserController {
         message: USER_MESSAGES.OTP_VERIFIED_SUCCESS,
         data: verifiedOtp,
       });
-    } catch (error: unknown) {
-      const errorMessage =
-        error instanceof Error ? error.message : 'An unexpected error occurred';
-
-      res.status(HttpStatus.BAD_REQUEST).json({
-        success: false,
-        message: errorMessage,
-      });
+    } catch (error) {
+      next(error);
     }
   };
 
   resendOtp = async (
     req: Request<{}, {}, ResendOtpDto>,
-    res: Response<ApiResponse<null>>
+    res: Response<ApiResponse<null>>,
+    next: NextFunction
   ): Promise<void> => {
     try {
       const dto: ResendOtpDto = req.body;
@@ -82,20 +73,15 @@ export class UserController {
         success: true,
         message: USER_MESSAGES.OTP_RESENT_SUCCESS,
       });
-    } catch (error: unknown) {
-      const errorMessage =
-        error instanceof Error ? error.message : 'An unexpected error occurred';
-
-      res.status(HttpStatus.BAD_REQUEST).json({
-        success: false,
-        message: errorMessage,
-      });
+    } catch (error) {
+      next(error);
     }
   };
 
   loginUser = async (
     req: Request<{}, {}, LoginDto>,
-    res: Response<ApiResponse<LoginResponseDto>>
+    res: Response<ApiResponse<LoginResponseDto>>,
+    next: NextFunction
   ): Promise<void> => {
     try {
       const loginDto: LoginDto = req.body;
@@ -106,20 +92,15 @@ export class UserController {
         message: USER_MESSAGES.LOGIN_SUCCESS,
         data: userLogin,
       });
-    } catch (error: unknown) {
-      const errorMessage =
-        error instanceof Error ? error.message : 'An unexpected error occurred';
-
-      res.status(HttpStatus.UNAUTHORIZED).json({
-        success: false,
-        message: errorMessage,
-      });
+    } catch (error) {
+      next(error);
     }
   };
 
   forgotPassword = async (
     req: Request<{}, {}, ForgotPasswordDto>,
-    res: Response<ApiResponse<null>>
+    res: Response<ApiResponse<null>>,
+    next: NextFunction
   ): Promise<void> => {
     try {
       const dto: ForgotPasswordDto = req.body;
@@ -129,20 +110,15 @@ export class UserController {
         success: true,
         message: USER_MESSAGES.RESET_OTP_SENT,
       });
-    } catch (error: unknown) {
-      const errorMessage =
-        error instanceof Error ? error.message : 'An unexpected error occurred';
-
-      res.status(HttpStatus.BAD_REQUEST).json({
-        success: false,
-        message: errorMessage,
-      });
+    } catch (error) {
+      next(error);
     }
   };
 
   resetPassword = async (
     req: Request<{}, {}, ResetPasswordDto>,
-    res: Response<ApiResponse<null>>
+    res: Response<ApiResponse<null>>,
+    next: NextFunction
   ): Promise<void> => {
     try {
       const dto: ResetPasswordDto = req.body;
@@ -152,14 +128,8 @@ export class UserController {
         success: true,
         message: USER_MESSAGES.PASSWORD_RESET_SUCCESS,
       });
-    } catch (error: unknown) {
-      const errorMessage =
-        error instanceof Error ? error.message : 'An unexpected error occurred';
-
-      res.status(HttpStatus.BAD_REQUEST).json({
-        success: false,
-        message: errorMessage,
-      });
+    } catch (error) {
+      next(error);
     }
   };
 }

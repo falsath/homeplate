@@ -1,4 +1,5 @@
 export type UserRole='customer'|'homeCook'|'admin';
+export type CookStatus='pending'|'approved'|'rejected';
 
 export enum HttpStatus{
     OK=200,
@@ -7,11 +8,13 @@ export enum HttpStatus{
     UNAUTHORIZED=401,
     FORBIDDEN=403,
     NOT_FOUND=404,
+    CONFLICT = 409,
     INTERNAL_SERVER_ERROR=500,
+    
 }
 
 export interface UserInterface{
-    //_id?: string;
+   
     id?:string;
     name:string;
     email:string;
@@ -19,6 +22,7 @@ export interface UserInterface{
     phone:string;
     role:UserRole;
     isVerified:boolean;
+    cookStatus?:CookStatus;
     otp?:{
         code:string;
         expiresAt:Date;
@@ -85,4 +89,9 @@ export interface ApiResponse<T>{
     data?:T;
     error?:unknown;
 
+}
+
+export interface UpdateCookStatusDto{
+    userId:string;
+    status:CookStatus;
 }

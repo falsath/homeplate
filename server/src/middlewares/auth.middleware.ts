@@ -1,6 +1,7 @@
 import {Request,Response,NextFunction} from 'express';
 import  jwt from 'jsonwebtoken';
 import { HttpStatus } from '../types/user.types';
+import {USER_MESSAGES} from '../constants/user.constants'
 
 export interface AuthenticatedRequest extends Request{
     user?: {
@@ -16,7 +17,7 @@ export const authenticateToken=(req:AuthenticatedRequest,res:Response,next:NextF
     if(!token){
         res.status(HttpStatus.UNAUTHORIZED).json({
             success:false,
-            message:"Access denied.No token provided",
+            message:USER_MESSAGES.NO_TOKEN_PROVIDED,
 
         })
         return;
@@ -35,7 +36,7 @@ export const authenticateToken=(req:AuthenticatedRequest,res:Response,next:NextF
     } catch (error) {
         res.status(HttpStatus.FORBIDDEN).json({
             success:false,
-            message:"Invalid or Expired token",
+            message:USER_MESSAGES.INVALID_TOKEN,
         });
         
     }
@@ -49,7 +50,7 @@ export const authenticateToken=(req:AuthenticatedRequest,res:Response,next:NextF
             if(!req.user || !allowedRoles.includes(req.user.role)){
                 res.status(HttpStatus.FORBIDDEN).json({
                     success:false,
-                    message:"Access denied,You do not have permission to access this resource",
+                    message:USER_MESSAGES.FORBIDDEN_RESOURCE,
 
                 })
                 return;

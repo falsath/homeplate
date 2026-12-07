@@ -1,53 +1,51 @@
-
 import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { Home } from './pages/Home';
 import { Register } from './pages/Register';
 import { VerifyOtp } from './pages/VerifyOtp';
 import { Login } from './pages/Login';
 import { ForgotPassword } from './pages/ForgotPassword';
 import { ResetPassword } from './pages/ResetPassword';
+import { ProtectedRoute } from './components/ProtectedRoute';
+import { PublicRoute } from './components/PublicRoute';
 
-const Home: React.FC = () => {
-  const user = JSON.parse(localStorage.getItem('user') || '{}');
-
-  const handleLogout = () => {
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
-    window.location.href = '/login';
-  };
-
-
-  return (
-    <div className="min-h-screen bg-gray-50 flex flex-col items-center justify-center p-4">
-      <div className="bg-white p-8 rounded-xl shadow-md max-w-md w-full text-center border border-gray-100">
-        <h1 className="text-2xl font-bold text-gray-900 mb-2">Welcome to HomePlate</h1>
-        <p className="text-gray-600 mb-4">Hello, {user.name || 'User'}!</p>
-        <span className="inline-block bg-amber-100 text-amber-800 text-xs px-2.5 py-1 rounded-full font-medium mb-6">
-          Role: {user.role || 'customer'}
-        </span>
-        <button
-          onClick={handleLogout}
-          className="w-full py-2 bg-red-600 hover:bg-red-700 text-white font-medium rounded-lg text-sm transition"
-        >
-          Logout
-        </button>
-      </div>
-    </div>
-  );
-};
+import { AdminLogin } from './pages/admin/AdminLogin';
+import { AdminLayout } from './components/admin/AdminLayout';
+import { AdminProtectedRoute } from './components/admin/AdminProtectedRoute';
+import { CustomerList } from './pages/admin/CustomerList';
+import { HomeCookList } from './pages/admin/HomeCookList';
 
 export const App: React.FC = () => {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/register" element={<Register />} />
-        <Route path="/verify-otp" element={<VerifyOtp />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/forgot-password" element={<ForgotPassword />} />
-        <Route path="/reset-password" element={<ResetPassword />} />
-        <Route path="*" element={<Navigate to="/register" replace />} />
-       
+      
+        <Route element={<ProtectedRoute />}>
+          <Route path="/" element={<Home />} />
+        </Route>
+
+    
+        <Route element={<PublicRoute />}>
+          <Route path="/register" element={<Register />} />
+          <Route path="/verify-otp" element={<VerifyOtp />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route path="/reset-password" element={<ResetPassword />} />
+        </Route>
+
+     
+        <Route path="/admin/login" element={<AdminLogin />} />
+
+        <Route path="/admin" element={<AdminProtectedRoute />}>
+          <Route element={<AdminLayout />}>
+            <Route index element={<Navigate to="/admin/users" replace />} />
+            <Route path="users" element={<CustomerList />} />
+            <Route path="home-cooks" element={<HomeCookList />} />
+          </Route>
+        </Route>
+
+      
+        <Route path="*" element={<Navigate to="/login" replace />} />
       </Routes>
     </BrowserRouter>
   );

@@ -36,6 +36,11 @@ const userSchema = new Schema<UserDocument>(
       type: Boolean,
       default: false,
     },
+    cookStatus:{
+      type:String,
+      enum:['pending','approved','rejected'],
+      default:'pending'
+    },
     otp: {
       code: {
         type: String,

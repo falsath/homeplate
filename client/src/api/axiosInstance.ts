@@ -11,7 +11,10 @@ export const axiosInstance = axios.create({
 
 axiosInstance.interceptors.request.use(
   (config) => {
-    const token = localStorage.getItem('token'); 
+
+    const  isAdminRoute=config.url?.startsWith('/admin');
+    const token =isAdminRoute? localStorage.getItem('adminToken'):localStorage.getItem('token'); 
+
     if (token) {
       config.headers = config.headers || {};
       config.headers.Authorization = `Bearer ${token}`;

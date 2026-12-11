@@ -1,7 +1,7 @@
 import { Schema, model, Document } from 'mongoose';
 import { UserInterface } from '../types/user.types';
 
-export interface UserDocument extends Omit<UserInterface, 'id'>, Document {}
+export interface UserDocument extends Omit<UserInterface, 'id' |'_id'>, Document {}
 
 const userSchema = new Schema<UserDocument>(
   {

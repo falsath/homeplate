@@ -1,6 +1,6 @@
 
 import { Request,Response,NextFunction } from "express";
-import { IAdminService} from "../services/admin.service";
+import { IAdminService } from "../interfaces/admin.service.interface";
 import { HttpStatus,LoginDto,LoginResponseDto,ApiResponse, UserResponseDto } from "../types/user.types";
 import { USER_MESSAGES } from "../constants/user.constants";
 

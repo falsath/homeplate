@@ -1,12 +1,8 @@
-
 import { UserModel,UserDocument } from "../models/user.model";
+import { IAdminRepository } from './../interfaces/admin.repository.interface';
 
 
-export interface IAdminRepository{
-    findByEmail(email:string):Promise<UserDocument|null>;
-    findAllCustomers():Promise<UserDocument[]>;
-    findAllHomeCooks():Promise<UserDocument[]>;
-}
+
 export class AdminRepository implements IAdminRepository{
     async findByEmail(email:string):Promise<UserDocument|null>{
         return await UserModel.findOne({email})

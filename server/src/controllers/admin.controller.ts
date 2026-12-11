@@ -1,13 +1,12 @@
 
 import { Request,Response,NextFunction } from "express";
-import { IAdminService,AdminService } from "../services/admin.service";
-import { HttpStatus,LoginDto,LoginResponseDto,ApiResponse } from "../types/user.types";
+import { IAdminService} from "../services/admin.service";
+import { HttpStatus,LoginDto,LoginResponseDto,ApiResponse, UserResponseDto } from "../types/user.types";
 import { USER_MESSAGES } from "../constants/user.constants";
-import { UserDocument } from './../models/user.model';
 
 export class AdminController{
     private adminService:IAdminService;
-    constructor(adminService:IAdminService=new AdminService()){
+    constructor(adminService:IAdminService){
         this.adminService=adminService;
     }
 
@@ -27,7 +26,7 @@ export class AdminController{
 
     }
 
-    getUsers=async(_req:Request,res:Response<ApiResponse<UserDocument[]>>,next:NextFunction):Promise<void>=>{
+    getUsers=async(_req:Request,res:Response<ApiResponse<UserResponseDto[]>>,next:NextFunction):Promise<void>=>{
         try {
             const users=await this.adminService.getAllCustomers();
             res.status(HttpStatus.OK).json({
@@ -42,7 +41,7 @@ export class AdminController{
         
     }
 
-    getHomeCooks=async (_req:Request,res:Response<ApiResponse<UserDocument[]>>,next:NextFunction):Promise<void>=>{
+    getHomeCooks=async (_req:Request,res:Response<ApiResponse<UserResponseDto[]>>,next:NextFunction):Promise<void>=>{
         try {
             const homeCooks = await this.adminService.getAllHomeCooks();
             res.status(HttpStatus.OK).json({

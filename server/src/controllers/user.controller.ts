@@ -16,11 +16,7 @@ import {
 } from '../types/user.types';
 
 export class UserController {
-  private userService: IUserService;
-
-  constructor(userService: IUserService) {
-    this.userService = userService;
-  }
+ constructor(private readonly userService: IUserService) {}
 
   register = async (
     req: Request<{}, {}, RegisterUserDto>,
@@ -28,8 +24,8 @@ export class UserController {
     next: NextFunction
   ): Promise<void> => {
     try {
-      const userData: RegisterUserDto = req.body;
-      const registeredUser = await this.userService.registerUser(userData);
+      
+      const registeredUser = await this.userService.registerUser(req.body);
 
       res.status(HttpStatus.CREATED).json({
         success: true,
@@ -47,8 +43,8 @@ export class UserController {
     next: NextFunction
   ): Promise<void> => {
     try {
-      const otpDto: VerifyOtpDto = req.body;
-      const verifiedOtp = await this.userService.verifyOtp(otpDto);
+    
+      const verifiedOtp = await this.userService.verifyOtp(req.body);
 
       res.status(HttpStatus.OK).json({
         success: true,
@@ -66,8 +62,8 @@ export class UserController {
     next: NextFunction
   ): Promise<void> => {
     try {
-      const dto: ResendOtpDto = req.body;
-      await this.userService.resendOtp(dto);
+      
+      await this.userService.resendOtp(req.body);
 
       res.status(HttpStatus.OK).json({
         success: true,
@@ -84,8 +80,8 @@ export class UserController {
     next: NextFunction
   ): Promise<void> => {
     try {
-      const loginDto: LoginDto = req.body;
-      const userLogin = await this.userService.loginUser(loginDto);
+    
+      const userLogin = await this.userService.loginUser(req.body);
 
       res.status(HttpStatus.OK).json({
         success: true,
@@ -103,8 +99,8 @@ export class UserController {
     next: NextFunction
   ): Promise<void> => {
     try {
-      const dto: ForgotPasswordDto = req.body;
-      await this.userService.forgotPassword(dto);
+      
+      await this.userService.forgotPassword(req.body);
 
       res.status(HttpStatus.OK).json({
         success: true,
@@ -121,8 +117,8 @@ export class UserController {
     next: NextFunction
   ): Promise<void> => {
     try {
-      const dto: ResetPasswordDto = req.body;
-      await this.userService.resetPassword(dto);
+     
+      await this.userService.resetPassword(req.body);
 
       res.status(HttpStatus.OK).json({
         success: true,

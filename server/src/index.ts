@@ -1,10 +1,11 @@
-import express, { Request, Response } from 'express';
+import express, { Request, Response,NextFunction } from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
 import { connectDB } from './config/database';
 import userRoutes from './routes/user.routes';
 import { errorHandler } from './middlewares/error.middleware';
 import adminRoutes from './routes/admin.routes'
+import { HttpStatus } from './types/user.types';
 
 dotenv.config();
 

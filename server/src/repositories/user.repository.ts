@@ -1,13 +1,9 @@
 import { UserModel,UserDocument } from "../models/user.model";
 import { UserInterface } from "../types/user.types";
+import { IUserRepository } from "../interfaces/user.repository.interface";
 
 
-export interface IUserRepository{
-    create(userData:Partial<UserInterface>):Promise<UserDocument>;
-    findUserByEmail(email:string):Promise<UserDocument|null>;
-    findUserById(id:string):Promise<UserDocument|null>;
-    update(id:string,updateData:Partial<UserInterface>):Promise<UserDocument|null>;
-}
+
 
 export class UserRepository implements IUserRepository{
     async create(userData:Partial<UserInterface>):Promise<UserDocument>{

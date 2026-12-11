@@ -1,20 +1,18 @@
+import { IAdminRepository } from './../interfaces/admin.repository.interface';
+import { IAdminService } from '../interfaces/admin.service.interface';
 import bcrypt from "bcryptjs";
 import jwt  from "jsonwebtoken";
-import { IAdminRepository,AdminRepository } from "../repositories/admin.repository";
-import { UserDocument } from "../models/user.model";
-import { LoginDto,LoginResponseDto } from "../types/user.types";
+import { HttpStatus, LoginDto,LoginResponseDto, UserResponseDto } from "../types/user.types";
 import { USER_MESSAGES } from "../constants/user.constants";
+import { UserMapper } from "../mappers/user.mapper";
+import { AppError } from "../utils/AppError";
 
-export interface IAdminService{
-    loginAdmin(dto:LoginDto):Promise<LoginResponseDto>;
-    getAllCustomers():Promise<UserDocument[]>;
-    getAllHomeCooks():Promise<UserDocument[]>;
-}
 
 export class AdminService implements IAdminService {
     private adminRepo: IAdminRepository;
-
-    constructor(adminRepo:IAdminRepository=new AdminRepository()){
+    //constructor(private readonly adminRepo:IAdminRepository) {}
+    //...or................
+    constructor(adminRepo:IAdminRepository){
         this.adminRepo=adminRepo;
     }
 
@@ -23,16 +21,20 @@ export class AdminService implements IAdminService {
         const user=await this.adminRepo.findByEmail(email)
 
         if(!user){
-            throw new Error(USER_MESSAGES.USER_NOT_FOUND);
+            throw new AppError(USER_MESSAGES.USER_NOT_FOUND,HttpStatus.NOT_FOUND);
         }
 
         if(user.role!=='admin'){
-            throw new Error(USER_MESSAGES.ADMIN_FORBIDDEN);
+            throw new AppError(USER_MESSAGES.ADMIN_FORBIDDEN,HttpStatus.FORBIDDEN);
+        }
+
+        if (!user.password) {
+            throw new AppError(USER_MESSAGES.INVALID_CREDENTIALS, HttpStatus.UNAUTHORIZED);
         }
 
         const isPasswordValid=await bcrypt.compare(password,user.password);
         if(!isPasswordValid){
-            throw new Error(USER_MESSAGES.INVALID_CREDENTIALS);
+           throw new AppError(USER_MESSAGES.INVALID_CREDENTIALS, HttpStatus.UNAUTHORIZED);
         }
 
 
@@ -46,22 +48,20 @@ export class AdminService implements IAdminService {
       { expiresIn: '1d' }
     );
 
-    return {
-      id: user._id.toString(),
-      name: user.name,
-      email: user.email,
-      role: user.role,
-      jwtToken: token,
-    };
+    return UserMapper.toLoginResponse(user,token)
+
   
     }
 
-    async getAllCustomers(): Promise<UserDocument[]> {
-        return await this.adminRepo.findAllCustomers();
+    async getAllCustomers(): Promise<UserResponseDto[]> {
+
+        const customers= await this.adminRepo.findAllCustomers();
+        return UserMapper.toUserListResponse(customers);
     }
 
-    async getAllHomeCooks(): Promise<UserDocument[]> {
-        return await this.adminRepo.findAllHomeCooks();
+    async getAllHomeCooks(): Promise<UserResponseDto[]> {
+        const homeCooks= await this.adminRepo.findAllHomeCooks();
+        return UserMapper.toUserListResponse(homeCooks);
     }
 }
 

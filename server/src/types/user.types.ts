@@ -16,6 +16,7 @@ export enum HttpStatus{
 export interface UserInterface{
    
     id?:string;
+    _id?:any;
     name:string;
     email:string;
     password:string;
@@ -30,6 +31,7 @@ export interface UserInterface{
 }
 
 export interface  RegisterUserDto{
+  
     name:string;
     email:string;
     password:string;
@@ -83,6 +85,23 @@ export interface ResetPasswordDto{
     newPassword:string;
 }
 
+export interface UpdateCookStatusDto{
+    userId:string;
+    status:CookStatus;
+}
+
+//admin dashboard user/cook details showing
+
+export interface UserResponseDto{
+    id:string;
+    name:string;
+    email:string;
+    phone:string;
+    role:UserRole;
+    isVerified:boolean;
+    cookStatus?:CookStatus;
+}
+
 export interface ApiResponse<T>{
     success:boolean;
     message:string;
@@ -91,7 +110,3 @@ export interface ApiResponse<T>{
 
 }
 
-export interface UpdateCookStatusDto{
-    userId:string;
-    status:CookStatus;
-}

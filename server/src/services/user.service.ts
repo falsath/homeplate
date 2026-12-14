@@ -4,6 +4,7 @@ import { USER_MESSAGES } from '../constants/user.constants';
 import { UserMapper } from '../mappers/user.mapper';
 import { AppError } from '../utils/AppError';
 import { IUserRepository } from '../interfaces/user.repository.interface';
+import { IUserService } from '../interfaces/user.service.interface';
 import {
   HttpStatus,
   RegisterUserDto,
@@ -17,14 +18,7 @@ import {
   ResendOtpDto,
 } from '../types/user.types';
 
-export interface IUserService {
-  registerUser(dto: RegisterUserDto): Promise<RegisterUserResponseDto>;
-  verifyOtp(dto: VerifyOtpDto): Promise<VerifyOtpResponseDto>;
-  resendOtp(dto: ResendOtpDto): Promise<void>;
-  loginUser(dto: LoginDto): Promise<LoginResponseDto>;
-  forgotPassword(dto: ForgotPasswordDto): Promise<void>;
-  resetPassword(dto: ResetPasswordDto): Promise<void>;
-}
+
 
 export class UserService implements IUserService {
   private userRepo:IUserRepository;

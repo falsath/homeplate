@@ -1,8 +1,8 @@
-
 import { Request,Response,NextFunction } from "express";
 import { IAdminService } from "../interfaces/admin.service.interface";
-import { HttpStatus,LoginDto,LoginResponseDto,ApiResponse, UserResponseDto } from "../types/user.types";
+import { LoginDto,LoginResponseDto,ApiResponse as IApiResponse, UserResponseDto } from "../types/user.types";
 import { USER_MESSAGES } from "../constants/user.constants";
+import { ApiResponse } from "../utils/ApiResponse";
 
 export class AdminController{
     private adminService:IAdminService;
@@ -10,14 +10,10 @@ export class AdminController{
         this.adminService=adminService;
     }
 
-    login=async(req:Request<{},{},LoginDto>,res:Response<ApiResponse<LoginResponseDto>>,next:NextFunction):Promise<void>=>{
+    login=async(req:Request<{},{},LoginDto>,res:Response<IApiResponse<LoginResponseDto>>,next:NextFunction):Promise<void>=>{
         try {
             const result=await this.adminService.loginAdmin(req.body);
-            res.status(HttpStatus.OK).json({
-                success:true,
-                message:USER_MESSAGES.ADMIN_LOGIN_SUCCESS,
-                data:result,
-            })
+            ApiResponse.success(res,USER_MESSAGES.ADMIN_LOGIN_SUCCESS,result);
             
         } catch (error) {
             next(error);
@@ -26,14 +22,10 @@ export class AdminController{
 
     }
 
-    getUsers=async(_req:Request,res:Response<ApiResponse<UserResponseDto[]>>,next:NextFunction):Promise<void>=>{
+    getUsers=async(_req:Request,res:Response<IApiResponse<UserResponseDto[]>>,next:NextFunction):Promise<void>=>{
         try {
             const users=await this.adminService.getAllCustomers();
-            res.status(HttpStatus.OK).json({
-                success:true,
-                message:USER_MESSAGES.USERS_FETCH_SUCCESS,
-                data:users,
-            })
+            ApiResponse.success(res,USER_MESSAGES.USERS_FETCH_SUCCESS,users);
             
         } catch (error) {
            next(error) 
@@ -41,16 +33,10 @@ export class AdminController{
         
     }
 
-    getHomeCooks=async (_req:Request,res:Response<ApiResponse<UserResponseDto[]>>,next:NextFunction):Promise<void>=>{
+    getHomeCooks=async (_req:Request,res:Response<IApiResponse<UserResponseDto[]>>,next:NextFunction):Promise<void>=>{
         try {
             const homeCooks = await this.adminService.getAllHomeCooks();
-            res.status(HttpStatus.OK).json({
-            success: true,
-            message: USER_MESSAGES.COOKS_FETCH_SUCCESS,
-            data: homeCooks,
-      });
-
-            
+            ApiResponse.success(res,USER_MESSAGES.COOKS_FETCH_SUCCESS,homeCooks)
         } catch (error) {
            next(error); 
         }

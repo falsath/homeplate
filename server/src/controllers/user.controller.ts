@@ -1,10 +1,11 @@
 import { Request, Response, NextFunction } from 'express';
-import { IUserService } from '../services/user.service';
+import { IUserService } from '../interfaces/user.service.interface';
 import { USER_MESSAGES } from '../constants/user.constants';
+import { ApiResponse } from '../utils/ApiResponse';
 import {
   RegisterUserDto,
   RegisterUserResponseDto,
-  ApiResponse,
+  ApiResponse as IApiResponse,
   HttpStatus,
   VerifyOtpDto,
   VerifyOtpResponseDto,
@@ -16,22 +17,21 @@ import {
 } from '../types/user.types';
 
 export class UserController {
- constructor(private readonly userService: IUserService) {}
+  constructor(private readonly userService: IUserService) {}
 
   register = async (
     req: Request<{}, {}, RegisterUserDto>,
-    res: Response<ApiResponse<RegisterUserResponseDto>>,
+    res: Response<IApiResponse<RegisterUserResponseDto>>,
     next: NextFunction
   ): Promise<void> => {
     try {
-      
       const registeredUser = await this.userService.registerUser(req.body);
-
-      res.status(HttpStatus.CREATED).json({
-        success: true,
-        message: USER_MESSAGES.REGISTER_SUCCESS,
-        data: registeredUser,
-      });
+      ApiResponse.success(
+        res,
+        USER_MESSAGES.REGISTER_SUCCESS,
+        registeredUser,
+        HttpStatus.CREATED
+      );
     } catch (error) {
       next(error);
     }
@@ -39,18 +39,12 @@ export class UserController {
 
   verifyOtp = async (
     req: Request<{}, {}, VerifyOtpDto>,
-    res: Response<ApiResponse<VerifyOtpResponseDto>>,
+    res: Response<IApiResponse<VerifyOtpResponseDto>>,
     next: NextFunction
   ): Promise<void> => {
     try {
-    
       const verifiedOtp = await this.userService.verifyOtp(req.body);
-
-      res.status(HttpStatus.OK).json({
-        success: true,
-        message: USER_MESSAGES.OTP_VERIFIED_SUCCESS,
-        data: verifiedOtp,
-      });
+      ApiResponse.success(res, USER_MESSAGES.OTP_VERIFIED_SUCCESS, verifiedOtp);
     } catch (error) {
       next(error);
     }
@@ -58,17 +52,12 @@ export class UserController {
 
   resendOtp = async (
     req: Request<{}, {}, ResendOtpDto>,
-    res: Response<ApiResponse<null>>,
+    res: Response<IApiResponse<null>>,
     next: NextFunction
   ): Promise<void> => {
     try {
-      
       await this.userService.resendOtp(req.body);
-
-      res.status(HttpStatus.OK).json({
-        success: true,
-        message: USER_MESSAGES.OTP_RESENT_SUCCESS,
-      });
+      ApiResponse.success(res, USER_MESSAGES.OTP_RESENT_SUCCESS);
     } catch (error) {
       next(error);
     }
@@ -76,18 +65,12 @@ export class UserController {
 
   loginUser = async (
     req: Request<{}, {}, LoginDto>,
-    res: Response<ApiResponse<LoginResponseDto>>,
+    res: Response<IApiResponse<LoginResponseDto>>,
     next: NextFunction
   ): Promise<void> => {
     try {
-    
       const userLogin = await this.userService.loginUser(req.body);
-
-      res.status(HttpStatus.OK).json({
-        success: true,
-        message: USER_MESSAGES.LOGIN_SUCCESS,
-        data: userLogin,
-      });
+      ApiResponse.success(res, USER_MESSAGES.LOGIN_SUCCESS, userLogin);
     } catch (error) {
       next(error);
     }
@@ -95,17 +78,12 @@ export class UserController {
 
   forgotPassword = async (
     req: Request<{}, {}, ForgotPasswordDto>,
-    res: Response<ApiResponse<null>>,
+    res: Response<IApiResponse<null>>,
     next: NextFunction
   ): Promise<void> => {
     try {
-      
       await this.userService.forgotPassword(req.body);
-
-      res.status(HttpStatus.OK).json({
-        success: true,
-        message: USER_MESSAGES.RESET_OTP_SENT,
-      });
+      ApiResponse.success(res, USER_MESSAGES.RESET_OTP_SENT);
     } catch (error) {
       next(error);
     }
@@ -113,17 +91,12 @@ export class UserController {
 
   resetPassword = async (
     req: Request<{}, {}, ResetPasswordDto>,
-    res: Response<ApiResponse<null>>,
+    res: Response<IApiResponse<null>>,
     next: NextFunction
   ): Promise<void> => {
     try {
-     
       await this.userService.resetPassword(req.body);
-
-      res.status(HttpStatus.OK).json({
-        success: true,
-        message: USER_MESSAGES.PASSWORD_RESET_SUCCESS,
-      });
+      ApiResponse.success(res, USER_MESSAGES.PASSWORD_RESET_SUCCESS);
     } catch (error) {
       next(error);
     }

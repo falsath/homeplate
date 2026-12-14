@@ -6,6 +6,7 @@ import userRoutes from './routes/user.routes';
 import { errorHandler } from './middlewares/error.middleware';
 import adminRoutes from './routes/admin.routes'
 import { HttpStatus } from './types/user.types';
+import { ApiResponse } from './utils/ApiResponse';
 
 dotenv.config();
 
@@ -15,12 +16,18 @@ const PORT = process.env.PORT || 3000;
 app.use(cors());
 app.use(express.json());
 
-app.get('/', (req: Request, res: Response) => {
-  res.send('Welcome to HomePlate API');
+app.get('/', (_req: Request, res: Response) => {
+  //res.send('Welcome to HomePlate API');
+  ApiResponse.success(res, 'Welcome to HomePlate API');
 });
 
 app.use('/api/users', userRoutes);
 app.use('/api/admin', adminRoutes);
+
+//404 not found
+app.use((req: Request, res: Response, _next: NextFunction) => {
+  ApiResponse.error(res, `Route ${req.originalUrl} not found`, HttpStatus.NOT_FOUND);
+});
 
 app.use(errorHandler);
 

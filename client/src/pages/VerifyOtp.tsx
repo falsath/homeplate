@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState,useEffect } from 'react';
 import { useLocation, useNavigate, Link } from 'react-router-dom';
 import { authApi } from '../api/auth.api';
 
@@ -13,7 +13,24 @@ export const VerifyOtp: React.FC = () => {
   const [otp, setOtp] = useState<string>('');
   const [loading, setLoading] = useState<boolean>(false);
   const [resending, setResending] = useState<boolean>(false);
+  const [timer,setTimer]=useState<number>(60);
   const [message, setMessage] = useState<{ text: string; type: 'success' | 'error' } | null>(null);
+
+  useEffect(()=>{
+    if(timer<=0) return;
+
+    const interval=setInterval(()=>{
+      setTimer((prev)=>prev-1);
+    },1000)
+
+    return ()=>clearInterval(interval);
+  },[timer]);
+
+  const formatTime=(seconds:number):string=>{
+    const mins=Math.floor(seconds/60);
+    const secs=seconds%60;
+    return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+  }
 
   const handleVerify = async (e: React.SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -37,6 +54,8 @@ export const VerifyOtp: React.FC = () => {
   };
 
   const handleResendOtp = async () => {
+    if (timer > 0 || resending) return;
+
     if (!email) {
       setMessage({ text: 'Please enter your email to resend OTP', type: 'error' });
       return;
@@ -49,6 +68,7 @@ export const VerifyOtp: React.FC = () => {
       const response = await authApi.resendOtp(email);
       if (response.success) {
         setMessage({ text: 'A new OTP has been sent to your email', type: 'success' });
+        setTimer(60);
       }
     } catch (error: any) {
       const msg = error.response?.data?.message || error.message || 'Failed to resend OTP';
@@ -116,14 +136,22 @@ export const VerifyOtp: React.FC = () => {
         </form>
 
         <div className="mt-6 flex items-center justify-between text-sm">
-          <button
-            type="button"
-            onClick={handleResendOtp}
-            disabled={resending}
-            className="text-amber-600 hover:text-amber-700 font-medium disabled:opacity-50"
-          >
-            {resending ? 'Sending...' : 'Resend OTP'}
-          </button>
+
+          {timer > 0 ? (
+            <span className="text-gray-500">
+              Resend OTP in{' '}
+              <span className="font-semibold text-amber-600">{formatTime(timer)}</span>
+            </span>
+          ) : (
+            <button
+              type="button"
+              onClick={handleResendOtp}
+              disabled={resending}
+              className="text-amber-600 hover:text-amber-700 font-medium disabled:opacity-50 cursor-pointer"
+            >
+              {resending ? 'Sending...' : 'Resend OTP'}
+            </button>
+          )}
 
           <Link to="/login" className="text-gray-500 hover:text-gray-700">
             Back to Login

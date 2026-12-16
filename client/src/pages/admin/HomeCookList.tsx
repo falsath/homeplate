@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { adminApi } from '../../api/adminApi';
 import type { AdminUserItem } from '../../types/admin.types';
+import { DataTable, type Column } from '../../components/DataTable';
 
 export const HomeCookList: React.FC = () => {
   const [cooks, setCooks] = useState<AdminUserItem[]>([]);
@@ -26,6 +27,44 @@ export const HomeCookList: React.FC = () => {
     fetchCooks();
   }, []);
 
+ 
+  const columns: Column<AdminUserItem>[] = [
+    {
+      header: 'Cook Name',
+      render: (cook) => <span className="font-medium text-gray-900">{cook.name}</span>,
+    },
+    {
+      header: 'Email',
+      accessor: 'email',
+    },
+    {
+      header: 'Phone',
+      render: (cook) => <span className="text-gray-600">{cook.phone || 'N/A'}</span>,
+    },
+    {
+      header: 'Verification',
+      render: (cook) => (
+        <span
+          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+            cook.isVerified
+              ? 'bg-green-100 text-green-800'
+              : 'bg-amber-100 text-amber-800'
+          }`}
+        >
+          {cook.isVerified ? 'Verified' : 'Pending OTP'}
+        </span>
+      ),
+    },
+    {
+      header: 'Joined Date',
+      render: (cook) => (
+        <span className="text-gray-500">
+          {new Date(cook.createdAt).toLocaleDateString()}
+        </span>
+      ),
+    },
+  ];
+
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
@@ -47,58 +86,13 @@ export const HomeCookList: React.FC = () => {
         </div>
       )}
 
-      {loading ? (
-        <div className="flex justify-center items-center py-20 text-gray-500 text-sm">
-          Loading home cooks...
-        </div>
-      ) : (
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="bg-gray-50 border-b border-gray-200 text-xs font-semibold text-gray-600 uppercase tracking-wider">
-                  <th className="px-6 py-3.5">Cook Name</th>
-                  <th className="px-6 py-3.5">Email</th>
-                  <th className="px-6 py-3.5">Phone</th>
-                  <th className="px-6 py-3.5">Verification</th>
-                  <th className="px-6 py-3.5">Joined Date</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-200 text-sm text-gray-700">
-                {cooks.length === 0 ? (
-                  <tr>
-                    <td colSpan={5} className="px-6 py-8 text-center text-gray-400">
-                      No home cooks found
-                    </td>
-                  </tr>
-                ) : (
-                  cooks.map((cook) => (
-                    <tr key={cook._id} className="hover:bg-gray-50/75 transition">
-                      <td className="px-6 py-4 font-medium text-gray-900">{cook.name}</td>
-                      <td className="px-6 py-4 text-gray-600">{cook.email}</td>
-                      <td className="px-6 py-4 text-gray-600">{cook.phone || 'N/A'}</td>
-                      <td className="px-6 py-4">
-                        <span
-                          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                            cook.isVerified
-                              ? 'bg-green-100 text-green-800'
-                              : 'bg-amber-100 text-amber-800'
-                          }`}
-                        >
-                          {cook.isVerified ? 'Verified' : 'Pending OTP'}
-                        </span>
-                      </td>
-                      <td className="px-6 py-4 text-gray-500">
-                        {new Date(cook.createdAt).toLocaleDateString()}
-                      </td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      )}
+      <DataTable<AdminUserItem>
+        columns={columns}
+        data={cooks}
+        keyExtractor={(cook) => cook._id}
+        isLoading={loading}
+        emptyMessage="No home cooks found"
+      />
     </div>
   );
 };

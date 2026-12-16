@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { adminApi } from '../../api/adminApi';
 import type { AdminUserItem } from '../../types/admin.types';
+import { DataTable, type Column } from '../../components/DataTable';
 
 export const CustomerList: React.FC = () => {
   const [customers, setCustomers] = useState<AdminUserItem[]>([]);
@@ -26,6 +27,44 @@ export const CustomerList: React.FC = () => {
     fetchCustomers();
   }, []);
 
+
+  const columns: Column<AdminUserItem>[] = [
+    {
+      header: 'Name',
+      render: (user) => <span className="font-medium text-gray-900">{user.name}</span>,
+    },
+    {
+      header: 'Email',
+      accessor: 'email',
+    },
+    {
+      header: 'Phone',
+      accessor: 'phone',
+    },
+    {
+      header: 'Status',
+      render: (user) => (
+        <span
+          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+            user.isVerified
+              ? 'bg-green-100 text-green-800'
+              : 'bg-amber-100 text-amber-800'
+          }`}
+        >
+          {user.isVerified ? 'Verified' : 'Pending OTP'}
+        </span>
+      ),
+    },
+    {
+      header: 'Joined Date',
+      render: (user) => (
+        <span className="text-gray-500">
+          {new Date(user.createdAt).toLocaleDateString()}
+        </span>
+      ),
+    },
+  ];
+
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
@@ -47,58 +86,13 @@ export const CustomerList: React.FC = () => {
         </div>
       )}
 
-      {loading ? (
-        <div className="flex justify-center items-center py-20 text-gray-500 text-sm">
-          Loading customers...
-        </div>
-      ) : (
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="bg-gray-50 border-b border-gray-200 text-xs font-semibold text-gray-600 uppercase tracking-wider">
-                  <th className="px-6 py-3.5">Name</th>
-                  <th className="px-6 py-3.5">Email</th>
-                  <th className="px-6 py-3.5">Phone</th>
-                  <th className="px-6 py-3.5">Status</th>
-                  <th className="px-6 py-3.5">Joined Date</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-200 text-sm text-gray-700">
-                {customers.length === 0 ? (
-                  <tr>
-                    <td colSpan={5} className="px-6 py-8 text-center text-gray-400">
-                      No customers found
-                    </td>
-                  </tr>
-                ) : (
-                  customers.map((user) => (
-                    <tr key={user._id} className="hover:bg-gray-50/75 transition">
-                      <td className="px-6 py-4 font-medium text-gray-900">{user.name}</td>
-                      <td className="px-6 py-4 text-gray-600">{user.email}</td>
-                      <td className="px-6 py-4 text-gray-600">{user.phone}</td>
-                      <td className="px-6 py-4">
-                        <span
-                          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                            user.isVerified
-                              ? 'bg-green-100 text-green-800'
-                              : 'bg-amber-100 text-amber-800'
-                          }`}
-                        >
-                          {user.isVerified ? 'Verified' : 'Pending OTP'}
-                        </span>
-                      </td>
-                      <td className="px-6 py-4 text-gray-500">
-                        {new Date(user.createdAt).toLocaleDateString()}
-                      </td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      )}
+      <DataTable<AdminUserItem>
+        columns={columns}
+        data={customers}
+        keyExtractor={(user) => user._id}
+        isLoading={loading}
+        emptyMessage="No customers found"
+      />
     </div>
   );
 };

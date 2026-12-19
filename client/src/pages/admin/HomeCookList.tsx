@@ -27,6 +27,26 @@ export const HomeCookList: React.FC = () => {
     fetchCooks();
   }, []);
 
+
+  const handleToggleBlock = async (cook: AdminUserItem) => {
+    try {
+      const newStatus = !cook.isBlocked;
+      const cookId = cook.id || cook._id;
+      const response = await adminApi.toggleBlockStatus(cookId, newStatus);
+      if (response.success) {
+        setCooks((prev) =>
+          prev.map((item) =>
+            (item.id || item._id) === cookId
+              ? { ...item, isBlocked: newStatus }
+              : item
+          )
+        );
+      }
+    } catch (err: any) {
+      setError(err.response?.data?.message || 'Failed to update block status');
+    }
+  };
+
  
   const columns: Column<AdminUserItem>[] = [
     {
@@ -63,6 +83,24 @@ export const HomeCookList: React.FC = () => {
         </span>
       ),
     },
+
+    {
+      header: 'Action',
+      render: (cook) => (
+        <button
+          type="button"
+          onClick={() => handleToggleBlock(cook)}
+          className={`px-3 py-1 rounded-md text-xs font-medium cursor-pointer transition ${
+            cook.isBlocked
+              ? 'bg-green-600 hover:bg-green-700 text-white'
+              : 'bg-red-600 hover:bg-red-700 text-white'
+          }`}
+        >
+          {cook.isBlocked ? 'Unblock' : 'Block'}
+        </button>
+      ),
+    },
+
   ];
 
   return (
@@ -89,9 +127,20 @@ export const HomeCookList: React.FC = () => {
       <DataTable<AdminUserItem>
         columns={columns}
         data={cooks}
-        keyExtractor={(cook) => cook._id}
+        keyExtractor={(cook) => cook.id ||cook._id }
         isLoading={loading}
         emptyMessage="No home cooks found"
+        searchableKeys={['name', 'email', 'phone']}
+        searchPlaceholder="Search home cooks by name, email, or phone..."
+        filterLabel="Verification"
+        filterOptions={[
+          { label: 'Verified', value: 'verified' },
+          { label: 'Pending OTP', value: 'pending' },
+        ]}
+        filterFn={(cook, filter) =>
+          filter === 'verified' ? cook.isVerified : !cook.isVerified
+        }
+        itemsPerPage={5}
       />
     </div>
   );

@@ -28,6 +28,20 @@ export const CustomerList: React.FC = () => {
   }, []);
 
 
+  const handleToggleBlock=async (user:AdminUserItem)=>{
+    try {
+      const newStatus=!user.isBlocked;
+      const userId=user.id || user._id;
+      const response=await adminApi.toggleBlockStatus(userId,newStatus);
+      if(response.success){
+        setCustomers((prev)=>prev.map((item)=>(item.id || item._id)===userId?{...item,isBlocked:newStatus}:item));
+      }
+      
+    } catch (error:any) {
+      setError(error.response?.data?.message || 'Failed to update block status');
+    } 
+  };
+
   const columns: Column<AdminUserItem>[] = [
     {
       header: 'Name',
@@ -57,10 +71,38 @@ export const CustomerList: React.FC = () => {
     },
     {
       header: 'Joined Date',
+      render: (user) => {
+        if (!user.createdAt) {
+          return <span className="text-gray-400">-</span>;
+        }
+        const date = new Date(user.createdAt);
+        return (
+          <span className="text-gray-500">
+            {isNaN(date.getTime())
+              ? '-'
+              : date.toLocaleDateString('en-IN', {
+                  day: '2-digit',
+                  month: 'short',
+                  year: 'numeric',
+                })}
+          </span>
+        );
+      },
+    },
+    {
+      header: 'Action',
       render: (user) => (
-        <span className="text-gray-500">
-          {new Date(user.createdAt).toLocaleDateString()}
-        </span>
+        <button
+          type="button"
+          onClick={() => handleToggleBlock(user)}
+          className={`px-3 py-1 rounded-md text-xs font-medium cursor-pointer transition ${
+            user.isBlocked
+              ? 'bg-green-600 hover:bg-green-700 text-white'
+              : 'bg-red-600 hover:bg-red-700 text-white'
+          }`}
+        >
+          {user.isBlocked ? 'Unblock' : 'Block'}
+        </button>
       ),
     },
   ];
@@ -92,6 +134,17 @@ export const CustomerList: React.FC = () => {
         keyExtractor={(user) => user._id}
         isLoading={loading}
         emptyMessage="No customers found"
+        searchableKeys={['name', 'email', 'phone']}
+        searchPlaceholder="Search by name, email, or phone..."
+        filterLabel="Verification"
+        filterOptions={[
+          { label: 'Verified', value: 'verified' },
+          { label: 'Pending OTP', value: 'pending' },
+        ]}
+        filterFn={(user, filter) =>
+          filter === 'verified' ? user.isVerified : !user.isVerified
+        }
+        itemsPerPage={5}
       />
     </div>
   );

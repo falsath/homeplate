@@ -30,4 +30,7 @@ router.get(
   adminController.getHomeCooks
 );
 
+router.patch('/users/:id/block', authenticateToken,authorizeRoles('admin'),adminController.toggleUserBlock)
+
+
 export default router;

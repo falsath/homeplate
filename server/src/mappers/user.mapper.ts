@@ -39,7 +39,9 @@ export class UserMapper{
             phone:user.phone,
             role:user.role,
             isVerified:user.isVerified,
+            isBlocked:user.isBlocked ??false,
             cookStatus:user.cookStatus,
+            createdAt: user.createdAt,
 
         };
     }

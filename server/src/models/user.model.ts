@@ -1,7 +1,11 @@
 import { Schema, model, Document } from 'mongoose';
 import { UserInterface } from '../types/user.types';
 
-export interface UserDocument extends Omit<UserInterface, 'id' |'_id'>, Document {}
+export interface UserDocument extends Omit<UserInterface, 'id' |'_id'>, Document {
+  createdAt?: Date;
+  updatedAt?: Date;
+
+}
 
 const userSchema = new Schema<UserDocument>(
   {
@@ -40,6 +44,10 @@ const userSchema = new Schema<UserDocument>(
       type:String,
       enum:['pending','approved','rejected'],
       default:'pending'
+    },
+    isBlocked:{
+      type:Boolean,
+      default:false,
     },
     otp: {
       code: {

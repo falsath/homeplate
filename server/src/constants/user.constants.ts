@@ -34,6 +34,12 @@ export const USER_MESSAGES = {
   LOGIN_SUCCESS: "Login successful",
   RESET_OTP_SENT: "Password reset OTP sent to your email",
   PASSWORD_RESET_SUCCESS: "Password has been reset successfully",
+
+  INVALID_BLOCK_STATUS: "isBlocked must be a boolean value",
+  USER_BLOCKED_SUCCESS: "User blocked successfully",
+  USER_UNBLOCKED_SUCCESS: "User unblocked successfully",
+  USER_BLOCKED: "Your account has been blocked by the admin. Please contact support.",
+
 } as const;
 
 

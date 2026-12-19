@@ -24,4 +24,15 @@ export class AdminRepository extends BaseRepository<UserDocument> implements IAd
       .select('-password -otp')
       .sort({ createdAt: -1 });
   }
+
+  async updateBlockStatus(userId:string,isBlocked:boolean):Promise<UserDocument | null>{
+    return await this.model
+    .findByIdAndUpdate(
+      userId,
+      {isBlocked},
+      {new:true}
+    )
+      .select('-password -otp')
+
+  }
 }

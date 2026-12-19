@@ -63,6 +63,22 @@ export class AdminService implements IAdminService {
         const homeCooks= await this.adminRepo.findAllHomeCooks();
         return UserMapper.toUserListResponse(homeCooks);
     }
+
+    async toggleUserBlock(userId: string, isBlocked: boolean): Promise<UserResponseDto> {
+        const user=await this.adminRepo.updateBlockStatus(userId,isBlocked);
+
+        if(!user){
+            throw new AppError(USER_MESSAGES.ADMIN_FORBIDDEN,HttpStatus.NOT_FOUND);
+
+        }
+
+        if(user.role==='admin'){
+            throw new AppError(USER_MESSAGES.ADMIN_FORBIDDEN,HttpStatus.FORBIDDEN);
+        }
+
+        return UserMapper.toUserResponse(user)
+        
+    }
 }
 
 

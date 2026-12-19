@@ -143,6 +143,10 @@ export class UserService implements IUserService {
       throw new AppError(USER_MESSAGES.ACCOUNT_NOT_VERIFIED, HttpStatus.FORBIDDEN);
     }
 
+    if (user.isBlocked) {
+      throw new AppError(USER_MESSAGES.USER_BLOCKED, HttpStatus.FORBIDDEN);
+    }
+
     const userId = user._id.toString();
     const jwtSecretKey = process.env.JWT_SECRET || 'your_fallback_secret_key';
     const token = jwt.sign(

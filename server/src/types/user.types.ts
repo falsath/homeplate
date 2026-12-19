@@ -24,6 +24,7 @@ export interface UserInterface{
     role:UserRole;
     isVerified:boolean;
     cookStatus?:CookStatus;
+    isBlocked?:boolean;
     otp?:{
         code:string;
         expiresAt:Date;
@@ -100,6 +101,8 @@ export interface UserResponseDto{
     role:UserRole;
     isVerified:boolean;
     cookStatus?:CookStatus;
+    createdAt?: Date | string;
+    isBlocked:boolean;
 }
 
 export interface ApiResponse<T>{

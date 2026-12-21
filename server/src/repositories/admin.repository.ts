@@ -30,7 +30,7 @@ export class AdminRepository extends BaseRepository<UserDocument> implements IAd
     .findByIdAndUpdate(
       userId,
       {isBlocked},
-      {new:true}
+      {returnDocument: 'after'}
     )
       .select('-password -otp')
 

@@ -4,7 +4,7 @@ import { LoginResponseDto, RegisterUserResponseDto, UserInterface, UserResponseD
 export class UserMapper{
     static toRegisterResponse(user:UserInterface):RegisterUserResponseDto{
         return {
-            id:(user.id || (user as any)._id).toString(),
+            id: (user.id || user._id || '').toString(),
             name:user.name,
             email:user.email,
         };
@@ -12,7 +12,7 @@ export class UserMapper{
     }
     static  toVerifyOtpResponse(user:UserInterface):VerifyOtpResponseDto{
         return {
-            id:(user.id||(user as any)._id).toString(),
+            id: (user.id || user._id || '').toString(),
             email:user.email,
             isVerified:user.isVerified,
         };
@@ -20,7 +20,7 @@ export class UserMapper{
 
     static toLoginResponse(user:UserInterface,jwtToken:string):LoginResponseDto{
         return {
-            id:(user.id || (user as any)._id).toString(),
+            id: (user.id || user._id || '').toString(),
             name:user.name,
             email:user.email,
             role:user.role,

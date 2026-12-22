@@ -1,5 +1,7 @@
+import { Types } from 'mongoose';
 export type UserRole='customer'|'homeCook'|'admin';
 export type CookStatus='pending'|'approved'|'rejected';
+
 
 export enum HttpStatus{
     OK=200,
@@ -16,7 +18,7 @@ export enum HttpStatus{
 export interface UserInterface{
    
     id?:string;
-    _id?:any;
+    _id?: Types.ObjectId | string;
     name:string;
     email:string;
     password:string;
@@ -38,6 +40,7 @@ export interface  RegisterUserDto{
     password:string;
     phone:string;
     role?:UserRole;
+    
 }
 
 export interface RegisterUserResponseDto{

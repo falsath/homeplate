@@ -49,6 +49,7 @@ const userSchema = new Schema<UserDocument>(
       type:Boolean,
       default:false,
     },
+     
     otp: {
       code: {
         type: String,
@@ -60,7 +61,8 @@ const userSchema = new Schema<UserDocument>(
   },
   {
     timestamps: true,
-  }
+  },
+
 );
 
 export const UserModel = model<UserDocument>('User', userSchema);

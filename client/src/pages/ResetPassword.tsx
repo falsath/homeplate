@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { useLocation, Link, useNavigate } from "react-router-dom";
 import { authApi } from "../api/auth.api";
+import { getErrorMessage } from '../utils/errorHandler';
 
 export const ResetPassword: React.FC = () => {
   const location = useLocation();
@@ -30,12 +31,10 @@ export const ResetPassword: React.FC = () => {
       if (response.success) {
         navigate("/login");
       }
-    } catch (error: any) {
-      const msg =
-        error.response?.data?.message ||
-        error.message ||
-        "failed to reset password...please try again";
-      setErrorMessage(msg);
+    } catch (error: unknown) {
+     setErrorMessage(
+        getErrorMessage(error, "Failed to reset password. Please try again.")
+      );
     } finally {
       setLoading(false);
     }

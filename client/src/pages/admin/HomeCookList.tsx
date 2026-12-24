@@ -2,11 +2,15 @@ import React, { useEffect, useState } from 'react';
 import { adminApi } from '../../api/adminApi';
 import type { AdminUserItem } from '../../types/admin.types';
 import { DataTable, type Column } from '../../components/DataTable';
+import { getErrorMessage } from '../../utils/errorHandler';
+import { ConfirmModal } from '../../components/ConfirmModal';
 
 export const HomeCookList: React.FC = () => {
   const [cooks, setCooks] = useState<AdminUserItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [selectedCook, setSelectedCook] = useState<AdminUserItem | null>(null);
+  const [actionLoading, setActionLoading] = useState(false);
 
   const fetchCooks = async () => {
     try {
@@ -16,8 +20,8 @@ export const HomeCookList: React.FC = () => {
       if (response.success && response.data) {
         setCooks(response.data);
       }
-    } catch (err: any) {
-      setError(err.response?.data?.message || 'Failed to fetch home cooks');
+    } catch (err: unknown) {
+      setError(getErrorMessage(err, 'Failed to fetch home cooks'));
     } finally {
       setLoading(false);
     }
@@ -27,11 +31,13 @@ export const HomeCookList: React.FC = () => {
     fetchCooks();
   }, []);
 
+  const handleConfirmToggleBlock = async () => {
+    if (!selectedCook) return;
 
-  const handleToggleBlock = async (cook: AdminUserItem) => {
     try {
-      const newStatus = !cook.isBlocked;
-      const cookId = cook.id || cook._id;
+      setActionLoading(true);
+      const newStatus = !selectedCook.isBlocked;
+      const cookId = selectedCook.id || selectedCook._id;
       const response = await adminApi.toggleBlockStatus(cookId, newStatus);
       if (response.success) {
         setCooks((prev) =>
@@ -42,12 +48,14 @@ export const HomeCookList: React.FC = () => {
           )
         );
       }
-    } catch (err: any) {
-      setError(err.response?.data?.message || 'Failed to update block status');
+    } catch (err: unknown) {
+      setError(getErrorMessage(err, 'Failed to update block status'));
+    } finally {
+      setActionLoading(false);
+      setSelectedCook(null);
     }
   };
 
- 
   const columns: Column<AdminUserItem>[] = [
     {
       header: 'Cook Name',
@@ -83,13 +91,12 @@ export const HomeCookList: React.FC = () => {
         </span>
       ),
     },
-
     {
       header: 'Action',
       render: (cook) => (
         <button
           type="button"
-          onClick={() => handleToggleBlock(cook)}
+          onClick={() => setSelectedCook(cook)}
           className={`px-3 py-1 rounded-md text-xs font-medium cursor-pointer transition ${
             cook.isBlocked
               ? 'bg-green-600 hover:bg-green-700 text-white'
@@ -100,7 +107,6 @@ export const HomeCookList: React.FC = () => {
         </button>
       ),
     },
-
   ];
 
   return (
@@ -127,7 +133,7 @@ export const HomeCookList: React.FC = () => {
       <DataTable<AdminUserItem>
         columns={columns}
         data={cooks}
-        keyExtractor={(cook) => cook.id ||cook._id }
+        keyExtractor={(cook) => cook.id || cook._id}
         isLoading={loading}
         emptyMessage="No home cooks found"
         searchableKeys={['name', 'email', 'phone']}
@@ -141,6 +147,21 @@ export const HomeCookList: React.FC = () => {
           filter === 'verified' ? cook.isVerified : !cook.isVerified
         }
         itemsPerPage={5}
+      />
+
+      <ConfirmModal
+        isOpen={selectedCook !== null}
+        title={selectedCook?.isBlocked ? 'Unblock Home Cook' : 'Block Home Cook'}
+        message={
+          selectedCook?.isBlocked
+            ? `Are you sure you want to unblock ${selectedCook.name}?`
+            : `Are you sure you want to block ${selectedCook?.name}? They will no longer be able to access their account.`
+        }
+        confirmText={selectedCook?.isBlocked ? 'Unblock' : 'Block'}
+        isDanger={!selectedCook?.isBlocked}
+        loading={actionLoading}
+        onConfirm={handleConfirmToggleBlock}
+        onCancel={() => setSelectedCook(null)}
       />
     </div>
   );

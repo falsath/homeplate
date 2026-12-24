@@ -2,11 +2,17 @@ import React, { useEffect, useState } from 'react';
 import { adminApi } from '../../api/adminApi';
 import type { AdminUserItem } from '../../types/admin.types';
 import { DataTable, type Column } from '../../components/DataTable';
+import { getErrorMessage } from '../../utils/errorHandler';
+import { ConfirmModal } from '../../components/ConfirmModal';
+
 
 export const CustomerList: React.FC = () => {
   const [customers, setCustomers] = useState<AdminUserItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [selectedUser, setSelectedUser] = useState<AdminUserItem | null>(null);
+  const [actionLoading, setActionLoading] = useState(false);
+
 
   const fetchCustomers = async () => {
     try {
@@ -16,8 +22,8 @@ export const CustomerList: React.FC = () => {
       if (response.success && response.data) {
         setCustomers(response.data);
       }
-    } catch (err: any) {
-      setError(err.response?.data?.message || 'Failed to fetch customer list');
+    } catch (err: unknown) {
+        setError(getErrorMessage(err, 'Failed to fetch customer list'));
     } finally {
       setLoading(false);
     }
@@ -28,18 +34,44 @@ export const CustomerList: React.FC = () => {
   }, []);
 
 
-  const handleToggleBlock=async (user:AdminUserItem)=>{
-    try {
-      const newStatus=!user.isBlocked;
-      const userId=user.id || user._id;
-      const response=await adminApi.toggleBlockStatus(userId,newStatus);
-      if(response.success){
-        setCustomers((prev)=>prev.map((item)=>(item.id || item._id)===userId?{...item,isBlocked:newStatus}:item));
-      }
+  // const handleToggleBlock=async (user:AdminUserItem)=>{
+  //   try {
+  //     const newStatus=!user.isBlocked;
+  //     const userId=user.id || user._id;
+  //     const response=await adminApi.toggleBlockStatus(userId,newStatus);
+  //     if(response.success){
+  //       setCustomers((prev)=>prev.map((item)=>(item.id || item._id)===userId?{...item,isBlocked:newStatus}:item));
+  //     }
       
-    } catch (error:any) {
-      setError(error.response?.data?.message || 'Failed to update block status');
-    } 
+  //   } catch (error:unknown) {
+  //       setError(getErrorMessage(error, 'Failed to update block status'));
+  //   } 
+  // };
+
+
+  const handleConfirmToggleBlock = async () => {
+    if (!selectedUser) return;
+
+    try {
+      setActionLoading(true);
+      const newStatus = !selectedUser.isBlocked;
+      const userId = selectedUser.id || selectedUser._id;
+      const response = await adminApi.toggleBlockStatus(userId, newStatus);
+      if (response.success) {
+        setCustomers((prev) =>
+          prev.map((item) =>
+            (item.id || item._id) === userId
+              ? { ...item, isBlocked: newStatus }
+              : item
+          )
+        );
+      }
+    } catch (error: unknown) {
+      setError(getErrorMessage(error, 'Failed to update block status'));
+    } finally {
+      setActionLoading(false);
+      setSelectedUser(null);
+    }
   };
 
   const columns: Column<AdminUserItem>[] = [
@@ -94,7 +126,7 @@ export const CustomerList: React.FC = () => {
       render: (user) => (
         <button
           type="button"
-          onClick={() => handleToggleBlock(user)}
+          onClick={() => setSelectedUser(user)}
           className={`px-3 py-1 rounded-md text-xs font-medium cursor-pointer transition ${
             user.isBlocked
               ? 'bg-green-600 hover:bg-green-700 text-white'
@@ -146,6 +178,23 @@ export const CustomerList: React.FC = () => {
         }
         itemsPerPage={5}
       />
+
+
+    <ConfirmModal
+        isOpen={selectedUser !== null}
+        title={selectedUser?.isBlocked ? 'Unblock Customer' : 'Block Customer'}
+        message={
+          selectedUser?.isBlocked
+            ? `Are you sure you want to unblock ${selectedUser.name}?`
+            : `Are you sure you want to block ${selectedUser?.name}? They will no longer be able to access their account.`
+        }
+        confirmText={selectedUser?.isBlocked ? 'Unblock' : 'Block'}
+        isDanger={!selectedUser?.isBlocked}
+        loading={actionLoading}
+        onConfirm={handleConfirmToggleBlock}
+        onCancel={() => setSelectedUser(null)}
+      />
+
     </div>
   );
 };

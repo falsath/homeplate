@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { authApi } from '../api/auth.api';
 import type { LoginPayload } from '../types/auth.types';
+import { getErrorMessage } from '../utils/errorHandler';
 
 export const Login: React.FC = () => {
   const navigate = useNavigate();
@@ -36,12 +37,8 @@ export const Login: React.FC = () => {
 
         navigate('/');
       }
-    } catch (error: any) {
-      const msg =
-        error.response?.data?.message ||
-        error.message ||
-        'Login failed. Please check your credentials.';
-      setErrorMessage(msg);
+    } catch (error: unknown) {
+      setErrorMessage(getErrorMessage(error));
     } finally {
       setLoading(false);
     }

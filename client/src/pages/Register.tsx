@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { authApi } from '../api/auth.api';
 import type { RegisterPayload } from '../types/auth.types';
+import { getErrorMessage } from '../utils/errorHandler';
 
 interface FormErrors {
   name?: string;
@@ -106,10 +107,8 @@ export const Register: React.FC = () => {
       if (response.success) {
         navigate('/verify-otp', { state: { email: payload.email } });
       }
-    } catch (error: any) {
-      setErrorMessage(
-        error.response?.data?.message || 'Registration failed. Try again.'
-      );
+    } catch (error: unknown) {
+      setErrorMessage(getErrorMessage(error, 'Registration failed. Try again.'));
     } finally {
       setLoading(false);
     }

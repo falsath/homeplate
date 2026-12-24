@@ -1,6 +1,7 @@
 import React, { useState,useEffect } from 'react';
 import { useLocation, useNavigate, Link } from 'react-router-dom';
 import { authApi } from '../api/auth.api';
+import { getErrorMessage } from '../utils/errorHandler';
 
 export const VerifyOtp: React.FC = () => {
   const location = useLocation();
@@ -45,9 +46,11 @@ export const VerifyOtp: React.FC = () => {
           navigate('/login');
         }, 1500);
       }
-    } catch (error: any) {
-      const msg = error.response?.data?.message || error.message || 'OTP verification failed';
-      setMessage({ text: msg, type: 'error' });
+    } catch (error: unknown) {
+        setMessage({
+         text: getErrorMessage(error, 'OTP verification failed'),
+         type: 'error',
+        });
     } finally {
       setLoading(false);
     }
@@ -70,9 +73,11 @@ export const VerifyOtp: React.FC = () => {
         setMessage({ text: 'A new OTP has been sent to your email', type: 'success' });
         setTimer(60);
       }
-    } catch (error: any) {
-      const msg = error.response?.data?.message || error.message || 'Failed to resend OTP';
-      setMessage({ text: msg, type: 'error' });
+    } catch (error: unknown) {
+      setMessage({
+        text: getErrorMessage(error, 'Failed to resend OTP'),
+        type: 'error',
+      });
     } finally {
       setResending(false);
     }

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { adminApi } from '../../api/adminApi';
+import { getErrorMessage } from '../../utils/errorHandler';
 
 export const AdminLogin: React.FC = () => {
   const [email, setEmail] = useState('');
@@ -24,10 +25,11 @@ export const AdminLogin: React.FC = () => {
 
         navigate('/admin/users');
       }
-    } catch (err: any) {
-      setErrorMessage(
-        err.response?.data?.message || 'Invalid credentials or server error'
+    } catch (err: unknown) {
+        setErrorMessage(
+        getErrorMessage(err, 'Invalid credentials or server error')
       );
+     
     } finally {
       setLoading(false);
     }

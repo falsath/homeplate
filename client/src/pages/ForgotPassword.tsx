@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { authApi } from '../api/auth.api';
+import { getErrorMessage } from '../utils/errorHandler';
+
 
 export const ForgotPassword: React.FC = () => {
   const navigate = useNavigate();
@@ -21,10 +23,9 @@ export const ForgotPassword: React.FC = () => {
             navigate('/reset-password',{state:{email}})
         }
         
-    } catch (error:any) {
+    } catch (error:unknown) {
 
-        const msg=error.response?.data?.message || error.message || 'Failed to process request.please try again.';
-        setErrorMessage(msg);
+        setErrorMessage(getErrorMessage(error));
         
     }finally{
         setLoading(false);

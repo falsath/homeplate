@@ -3,6 +3,7 @@ import jwt from 'jsonwebtoken';
 import { USER_MESSAGES } from '../constants/user.constants';
 import { UserMapper } from '../mappers/user.mapper';
 import { AppError } from '../utils/AppError';
+import { sendOtpEmail } from '../utils/email.util';
 import { IUserRepository } from '../interfaces/user.repository.interface';
 import { IUserService } from '../interfaces/user.service.interface';
 import {
@@ -18,12 +19,10 @@ import {
   ResendOtpDto,
 } from '../types/user.types';
 
-
-
 export class UserService implements IUserService {
-  private userRepo:IUserRepository;
-  constructor(userRepo: IUserRepository){
-    this.userRepo=userRepo
+  private userRepo: IUserRepository;
+  constructor(userRepo: IUserRepository) {
+    this.userRepo = userRepo;
   }
 
   private generateOtp(): { otpCode: string; expireAt: Date } {
@@ -43,8 +42,6 @@ export class UserService implements IUserService {
     const hashedPassword = await bcrypt.hash(password, 10);
     const { otpCode, expireAt } = this.generateOtp();
 
-    console.log(`otp code is: ${otpCode}`);
-
     const newUser = await this.userRepo.create({
       name,
       email,
@@ -57,6 +54,8 @@ export class UserService implements IUserService {
         expiresAt: expireAt,
       },
     });
+
+    await sendOtpEmail(email, otpCode, 'verify');
 
     return UserMapper.toRegisterResponse(newUser);
   }
@@ -111,7 +110,6 @@ export class UserService implements IUserService {
     }
 
     const { otpCode, expireAt } = this.generateOtp();
-    console.log(`New OTP code is: ${otpCode}`);
 
     const userId = user._id.toString();
     await this.userRepo.update(userId, {
@@ -120,6 +118,8 @@ export class UserService implements IUserService {
         expiresAt: expireAt,
       },
     });
+
+    await sendOtpEmail(email, otpCode, 'verify');
   }
 
   async loginUser(dto: LoginDto): Promise<LoginResponseDto> {
@@ -169,7 +169,6 @@ export class UserService implements IUserService {
     }
 
     const { otpCode, expireAt } = this.generateOtp();
-    console.log('password reset OTP is:', otpCode);
 
     const userId = user._id.toString();
     await this.userRepo.update(userId, {
@@ -178,6 +177,8 @@ export class UserService implements IUserService {
         expiresAt: expireAt,
       },
     });
+
+    await sendOtpEmail(email, otpCode, 'reset');
   }
 
   async resetPassword(dto: ResetPasswordDto): Promise<void> {
